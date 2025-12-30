@@ -98,12 +98,13 @@ const LightMode: React.FC<LightModeProps> = ({ onToggle }) => {
     }
   }, [activeProject]);
 
-  const containerVariants = {
+  // Fixed: Added explicit 'any' type to prevent TypeScript errors with Framer Motion variants
+  const containerVariants: any = {
     hidden: { opacity: 0 },
     visible: { opacity: 1, transition: { staggerChildren: 0.1, delayChildren: 0.2 } }
   };
 
-  const itemVariants = {
+  const itemVariants: any = {
     hidden: { y: 20, opacity: 0 },
     visible: { y: 0, opacity: 1, transition: { type: "spring", stiffness: 50 } }
   };
@@ -190,6 +191,8 @@ const LightMode: React.FC<LightModeProps> = ({ onToggle }) => {
                 </div>
                 <div className="flex gap-4 pt-4">
                   {activeProject.githubUrl && <a href={activeProject.githubUrl} target="_blank" rel="noreferrer" className="flex items-center gap-2 px-6 py-3 bg-slate-900 text-white font-bold rounded-lg hover:bg-slate-800 transition-all"><Github className="w-4 h-4" /> View Code</a>}
+                  {/* Keep ExternalLink in case data has liveUrl later, though currently used in logic */}
+                  {activeProject.liveUrl && <a href={activeProject.liveUrl} target="_blank" rel="noreferrer" className={`flex items-center gap-2 px-6 py-3 bg-white border border-slate-200 text-slate-700 font-bold rounded-lg hover:border-transparent hover:text-white transition-all ${getThemeClasses(activeProject.theme).text.replace('text', 'hover:bg')}`}><ExternalLink className="w-4 h-4" /> Live Demo</a>}
                 </div>
               </div>
               <div className="space-y-6">
@@ -218,6 +221,10 @@ const LightMode: React.FC<LightModeProps> = ({ onToggle }) => {
                     <a href="mailto:daranish01@gmail.com" className="flex items-center gap-4 p-3 rounded-lg hover:bg-white hover:shadow-md transition-all group border border-transparent hover:border-slate-100"><div className="w-10 h-10 bg-slate-50 text-slate-600 flex items-center justify-center rounded-full group-hover:bg-orange-500 group-hover:text-white transition-colors"><Mail className="w-5 h-5" /></div><div><div className="text-xs text-slate-400 font-bold uppercase tracking-wider">Email</div><div className="text-sm font-medium text-slate-900">daranish01@gmail.com</div></div></a>
                     <a href="https://linkedin.com/in/T-Daranish" target="_blank" rel="noreferrer" className="flex items-center gap-4 p-3 rounded-lg hover:bg-white hover:shadow-md transition-all group border border-transparent hover:border-slate-100"><div className="w-10 h-10 bg-slate-50 text-slate-600 flex items-center justify-center rounded-full group-hover:bg-blue-600 group-hover:text-white transition-colors"><Linkedin className="w-5 h-5" /></div><div><div className="text-xs text-slate-400 font-bold uppercase tracking-wider">LinkedIn</div><div className="text-sm font-medium text-slate-900">in/T-Daranish</div></div></a>
                     <a href="https://github.com/DaranishT" target="_blank" rel="noreferrer" className="flex items-center gap-4 p-3 rounded-lg hover:bg-white hover:shadow-md transition-all group border border-transparent hover:border-slate-100"><div className="w-10 h-10 bg-slate-50 text-slate-600 flex items-center justify-center rounded-full group-hover:bg-slate-900 group-hover:text-white transition-colors"><Github className="w-5 h-5" /></div><div><div className="text-xs text-slate-400 font-bold uppercase tracking-wider">GitHub</div><div className="text-sm font-medium text-slate-900">github.com/DaranishT</div></div></a>
+                    <div className="flex items-center gap-4 p-3 rounded-lg border border-transparent">
+                         <div className="w-10 h-10 bg-slate-50 text-slate-600 flex items-center justify-center rounded-full"><MapPin className="w-5 h-5" /></div>
+                         <div><div className="text-xs text-slate-400 font-bold uppercase tracking-wider">Location</div><div className="text-sm font-medium text-slate-900">Bengaluru, KA</div></div>
+                    </div>
                   </motion.div>
                 </motion.section>
 
@@ -250,7 +257,7 @@ const LightMode: React.FC<LightModeProps> = ({ onToggle }) => {
                         "Developed scalable back-end services using Java and Spring Boot, implementing REST APIs for internal tool integration.",
                         "Engineered a custom alphanumeric serial generator (AAAA-AAAB) to index millions of records without collision.",
                         "Designed high-performance MySQL schemas enforcing strict referential integrity for complex data relationships.",
-                        "Built automated data pipelines to extract and consolidate data from hundreds of Bosch documents into unified ML training datasets.",
+                        "Built automated pipelines to consolidate data from hundreds of documents into unified ML training datasets.",
                         "Performed debugging, stress testing, and refinements to improve reliability and reduce downtime."
                       ].map((point, i) => (
                         <motion.li key={i} variants={itemVariants} className="flex gap-3 items-start"><span className="text-orange-500 mt-1.5 text-[10px]">●</span><span>{point}</span></motion.li>

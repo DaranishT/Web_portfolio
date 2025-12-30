@@ -5,13 +5,12 @@ import AboutTerminal from './AboutTerminal';
 import ContactScreen from './ContactScreen';
 import HolographicProjectSphere from './HolographicProjectSphere';
 import SciFiProjectDetail from './SciFiProjectDetail';
-import { Sun, Play, SkipForward } from 'lucide-react';
+import { Sun } from 'lucide-react';
 
 interface DarkModeProps {
   onToggle: () => void;
 }
 
-// --- PROJECT DATA ---
 const PROJECTS = [
   { 
     id: "01", 
@@ -59,7 +58,6 @@ const PROJECTS = [
   }
 ];
 
-// --- HELPER: LASER CURSOR ---
 const LaserCursor = () => {
   const [position, setPosition] = useState({ x: -100, y: -100 });
   const [isPointer, setIsPointer] = useState(false);
@@ -69,7 +67,6 @@ const LaserCursor = () => {
       setPosition({ x: e.clientX, y: e.clientY });
       
       const target = e.target as HTMLElement;
-      // Aggressive check for anything clickable
       const isClickable = 
         window.getComputedStyle(target).cursor === 'pointer' ||
         target.tagName.toLowerCase() === 'button' ||
@@ -103,7 +100,6 @@ const LaserCursor = () => {
   );
 };
 
-// --- HELPER: LOOPING BACKGROUND ---
 const LoopingBackground = () => {
     const videoRef = useRef<HTMLVideoElement>(null);
     const handleTimeUpdate = () => {
@@ -122,7 +118,6 @@ const LoopingBackground = () => {
     );
 };
 
-// --- HELPER: CRYPTIC LOGO ---
 const CrypticLogo = ({ onClick }: { onClick: () => void }) => {
   const [isHovering, setIsHovering] = useState(false);
   const [text, setText] = useState("D");
@@ -134,7 +129,7 @@ const CrypticLogo = ({ onClick }: { onClick: () => void }) => {
         let iteration = 0;
         if (intervalRef.current) clearInterval(intervalRef.current);
         intervalRef.current = setInterval(() => {
-            setText(prev => fullText.split("").map((letter, index) => {
+            setText(() => fullText.split("").map((letter, index) => {
                 if (index < iteration) return fullText[index];
                 return "!@#$%^&*{}:;<>?/"[Math.floor(Math.random() * 16)];
             }).join(""));
@@ -155,7 +150,6 @@ const CrypticLogo = ({ onClick }: { onClick: () => void }) => {
   );
 };
 
-// --- HELPER: SCRAMBLE BUTTON ---
 const ScrambleButton = ({ label, code, onClick, isActive }: { label: string, code: string, onClick?: () => void, isActive?: boolean }) => {
   const [text, setText] = useState(label);
   const intervalRef = useRef<any>(null);
@@ -164,7 +158,7 @@ const ScrambleButton = ({ label, code, onClick, isActive }: { label: string, cod
     let iteration = 0;
     if (intervalRef.current) clearInterval(intervalRef.current);
     intervalRef.current = setInterval(() => {
-      setText(prev => target.split("").map((letter, index) => {
+      setText(() => target.split("").map((letter, index) => {
             if (index < iteration) return target[index];
             return "!@#$%^&*{}:;<>?/"[Math.floor(Math.random() * 16)];
         }).join(""));
@@ -198,10 +192,8 @@ const DarkMode: React.FC<DarkModeProps> = ({ onToggle }) => {
 
       <div className="absolute inset-4 rounded-t-[3rem] border-x border-t border-white/20 border-b-0 flex flex-col z-50 bg-black overflow-hidden">
         
-        {/* NAVBAR */}
         <nav className="h-20 w-full relative flex items-center shrink-0 bg-black z-50 border-b-0 px-8">
             <div className="absolute left-8"><CrypticLogo onClick={handleSystemReset} /></div>
-
             <div className="w-full flex justify-center items-center">
                 <div className="flex items-center gap-8">
                     <div className="flex items-center gap-8">
@@ -217,27 +209,22 @@ const DarkMode: React.FC<DarkModeProps> = ({ onToggle }) => {
                     </div>
                 </div>
             </div>
-
             <div className="absolute right-8">
                 <button onClick={onToggle} className="flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-gray-500 hover:text-white transition-colors uppercase group">
                     <Sun className="w-4 h-4" />
-                    <span className="hidden md:inline group-hover:text-white">Light_Mode</span>
+                    <span className="hidden md:inline group-hover:text-white">HR_MODE</span>
                 </button>
             </div>
-
             <div className="absolute bottom-0 left-0 w-full h-[20px] pointer-events-none text-white/20 translate-y-full z-50">
                 <svg width="100%" height="20" viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M0,0 L42,0 L44,10 L56,10 L58,0 L100,0" vectorEffect="non-scaling-stroke" stroke="currentColor" strokeWidth="1" fill="none" /></svg>
                 <div className="absolute top-[10px] left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-terminal-green rounded-full shadow-[0_0_8px_#00ff41]"></div>
             </div>
         </nav>
 
-        {/* MAIN CONTENT */}
         <div className="flex-1 relative w-full overflow-hidden flex items-center justify-center bg-[radial-gradient(circle_at_center,rgba(20,20,20,1)_0%,rgba(0,0,0,1)_100%)]">
             <LoopingBackground />
             
             {phase === 'main' ? (
-                // Use a high z-index container for the details view to sit above the sphere and grid
-                // Pointer-events-auto ensures the content captures clicks
                 selectedProject ? (
                     <div className="absolute inset-0 z-[100] bg-black pointer-events-auto">
                         <SciFiProjectDetail project={selectedProject} onBack={() => setSelectedProject(null)} />

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Terminal, X } from 'lucide-react';
 
 const AboutTerminal = ({ onExit }: { onExit: () => void }) => {
@@ -10,7 +10,6 @@ const AboutTerminal = ({ onExit }: { onExit: () => void }) => {
   const [currentLine, setCurrentLine] = useState('');
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  // Configuration for the auto-typing sequence
   const sequence = [
     {
       cmd: 'whoami',
@@ -20,8 +19,7 @@ const AboutTerminal = ({ onExit }: { onExit: () => void }) => {
           <p><span className="text-gray-500">CLASS:</span> Software Engineer // Full Stack Developer</p>
           <p><span className="text-gray-500">BASE:</span> Bengaluru, KA</p>
           <p className="mt-2 text-gray-300 italic border-l-2 border-terminal-green pl-3">
-            "Driven developer with a focus on scalable backend systems and immersive frontend experiences.
-            Currently interning at Bosch, optimizing data pipelines and building robust APIs."
+            "Driven developer with a focus on scalable backend systems and immersive frontend experiences."
           </p>
         </div>
       )
@@ -72,11 +70,11 @@ const AboutTerminal = ({ onExit }: { onExit: () => void }) => {
   ];
 
   useEffect(() => {
-    let timeouts: NodeJS.Timeout[] = [];
-    let cumulativeTime = 800; // Initial start delay
+    // Explicit type for timeouts to avoid NodeJS errors
+    const timeouts: ReturnType<typeof setTimeout>[] = [];
+    let cumulativeTime = 800;
 
-    sequence.forEach((step, index) => {
-        // 1. Type the command char by char
+    sequence.forEach((step) => {
         const typeSpeed = 60; 
         for (let i = 0; i <= step.cmd.length; i++) {
             timeouts.push(setTimeout(() => {
@@ -84,22 +82,20 @@ const AboutTerminal = ({ onExit }: { onExit: () => void }) => {
             }, cumulativeTime + (i * typeSpeed)));
         }
 
-        cumulativeTime += (step.cmd.length * typeSpeed) + 400; // Wait a bit after typing
+        cumulativeTime += (step.cmd.length * typeSpeed) + 400;
 
-        // 2. "Execute" the command (Push to history)
         timeouts.push(setTimeout(() => {
             setHistory(prev => [
                 ...prev, 
                 { type: 'input', content: step.cmd },
                 { type: 'output', content: step.output }
             ]);
-            setCurrentLine(''); // Clear input line for next command
+            setCurrentLine('');
         }, cumulativeTime));
 
-        cumulativeTime += 800; // Pause before starting next command
+        cumulativeTime += 800;
     });
 
-    // 3. Final System Message
     timeouts.push(setTimeout(() => {
         setHistory(prev => [...prev, { type: 'system', content: 'END OF TRANSMISSION. SESSION IDLE.' }]);
     }, cumulativeTime));
@@ -109,18 +105,13 @@ const AboutTerminal = ({ onExit }: { onExit: () => void }) => {
     };
   }, []);
 
-  // Auto-scroll to bottom
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [history, currentLine]);
 
   return (
     <div className="w-full h-full p-4 md:p-12 animate-fade-in flex flex-col relative overflow-hidden">
-      
-      {/* Terminal Window Container */}
       <div className="flex-1 max-w-4xl mx-auto w-full border border-terminal-green/50 bg-black/90 backdrop-blur-md rounded-sm relative overflow-hidden flex flex-col shadow-[0_0_50px_rgba(0,255,65,0.15)] z-10">
-        
-        {/* Terminal Header Bar */}
         <div className="h-8 bg-terminal-green/10 border-b border-terminal-green/30 flex items-center px-4 justify-between select-none">
             <div className="flex items-center gap-2 text-xs font-mono text-terminal-green font-bold tracking-widest">
                 <Terminal className="w-3 h-3" />
@@ -130,13 +121,9 @@ const AboutTerminal = ({ onExit }: { onExit: () => void }) => {
                 <X className="w-4 h-4" />
             </button>
         </div>
-
-        {/* Decorative Scanlines (Inner Terminal) */}
         <div className="absolute inset-0 pointer-events-none opacity-5 z-0"
              style={{ backgroundImage: 'linear-gradient(rgba(0, 255, 65, 0.1) 1px, transparent 1px)', backgroundSize: '100% 4px' }}>
         </div>
-
-        {/* Terminal Content Area */}
         <div className="flex-1 p-6 overflow-y-auto font-mono text-sm md:text-base custom-scrollbar z-10">
             {history.map((line, i) => (
                 <div key={i} className="mb-1 break-words">
@@ -154,19 +141,14 @@ const AboutTerminal = ({ onExit }: { onExit: () => void }) => {
                     )}
                 </div>
             ))}
-            
-            {/* Active Input Line (Visual Only) */}
             <div className="flex items-center mt-2">
                 <span className="text-terminal-green mr-3 font-bold">guest@portfolio:~$</span>
                 <span className="text-white">{currentLine}</span>
                 <span className="w-2 h-4 bg-terminal-green ml-1 animate-pulse"></span>
             </div>
-            
             <div ref={bottomRef} />
         </div>
       </div>
-      
-      {/* Footer Instructions */}
       <div className="mt-4 text-center text-[10px] text-gray-500 font-mono tracking-widest uppercase animate-pulse z-10">
         AUTOMATED BIO SEQUENCE
       </div>
