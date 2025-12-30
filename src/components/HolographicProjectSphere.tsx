@@ -23,8 +23,8 @@ const HolographicProjectSphere: React.FC<Props> = ({ projects, onProjectClick })
   const orbitGroupRef = useRef<THREE.Group | null>(null);
   const targetRotationRef = useRef<number>(0);
   
-  // --- INTERACTION REFS (FIXED NAMING) ---
-  const isSidebarHoveringRef = useRef<boolean>(false); // Was 'isHoveringRef' previously
+  // Interaction Flags
+  const isSidebarHoveringRef = useRef<boolean>(false);
   const is3DHoveringRef = useRef<boolean>(false);
   const isPopupHoveringRef = useRef<boolean>(false);
   
@@ -41,6 +41,7 @@ const HolographicProjectSphere: React.FC<Props> = ({ projects, onProjectClick })
   const handleSidebarHover = (index: number) => {
     isSidebarHoveringRef.current = true;
     
+    // Calculate rotation to center the specific project
     const placementAngle = (index / projects.length) * Math.PI * 2;
     let target = Math.PI / 2 - placementAngle;
 
@@ -66,6 +67,7 @@ const HolographicProjectSphere: React.FC<Props> = ({ projects, onProjectClick })
 
   const handlePopupLeave = () => {
     isPopupHoveringRef.current = false;
+    // Delay clearing to allow moving back to 3D object
     hoverTimeoutRef.current = setTimeout(() => {
         if (!is3DHoveringRef.current) {
             setHoveredData(null);
@@ -95,7 +97,7 @@ const HolographicProjectSphere: React.FC<Props> = ({ projects, onProjectClick })
     mainGroup.position.set(0, 0, 0); 
     scene.add(mainGroup);
 
-    // --- 2. CORE ---
+    // --- 2. CENTRAL WIREFRAME CORE ---
     const coreGroup = new THREE.Group();
     mainGroup.add(coreGroup);
 
@@ -125,37 +127,43 @@ const HolographicProjectSphere: React.FC<Props> = ({ projects, onProjectClick })
         const z = Math.sin(angle) * radius;
 
         const geometry = new THREE.PlaneGeometry(2.4, 1.35);
-        
-        // --- TEXTURE GENERATION ---
-        const canvas = document.createElement('canvas');
-        canvas.width = 512; canvas.height = 288;
-        const ctx = canvas.getContext('2d');
-        if (ctx) {
-            ctx.fillStyle = '#050505'; ctx.fillRect(0,0,512,288);
-            ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.strokeRect(4,4,504,280);
-            
-            ctx.fillStyle = '#fff'; 
-            ctx.font = 'bold 36px Courier New'; 
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            
-            const title = project.title.toUpperCase();
-            if (title.length > 15) {
-                 const words = title.split(' ');
-                 const half = Math.ceil(words.length / 2);
-                 ctx.fillText(words.slice(0, half).join(' '), 256, 110);
-                 ctx.fillText(words.slice(half).join(' '), 256, 150);
-            } else {
-                 ctx.fillText(title, 256, 130);
+        let material;
+
+        if (project.image) {
+            const tex = textureLoader.load(project.image);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            material = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, transparent: true, opacity: 0.9 });
+        } else {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512; canvas.height = 288;
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+                ctx.fillStyle = '#050505'; ctx.fillRect(0,0,512,288);
+                ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.strokeRect(4,4,504,280);
+                
+                ctx.fillStyle = '#fff'; 
+                ctx.font = 'bold 36px Courier New'; 
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                
+                const title = project.title.toUpperCase();
+                if (title.length > 15) {
+                     const words = title.split(' ');
+                     const half = Math.ceil(words.length / 2);
+                     ctx.fillText(words.slice(0, half).join(' '), 256, 110);
+                     ctx.fillText(words.slice(half).join(' '), 256, 150);
+                 } else {
+                      ctx.fillText(title, 256, 130);
+                 }
+                 
+                 ctx.fillStyle = '#00ff41';
+                 ctx.font = '20px Courier New'; 
+                 ctx.fillText(`// ${project.type}`, 256, 200);
             }
             
-            ctx.fillStyle = '#00ff41';
-            ctx.font = '20px Courier New'; 
-            ctx.fillText(`// ${project.type}`, 256, 200);
+            const tex = new THREE.CanvasTexture(canvas);
+            material = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, transparent: true, opacity: 0.9 });
         }
-        
-        const tex = new THREE.CanvasTexture(canvas);
-        const material = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, transparent: true, opacity: 0.9 });
 
         const mesh = new THREE.Mesh(geometry, material);
         mesh.position.set(x, 0, z);
@@ -178,7 +186,7 @@ const HolographicProjectSphere: React.FC<Props> = ({ projects, onProjectClick })
 
     // --- 4. INTERACTION ---
     const raycaster = new THREE.Raycaster();
-    const mouse = new THREE.Vector2(-1000, -1000); // Start off-screen
+    const mouse = new THREE.Vector2(-1000, -1000);
 
     const onMouseMove = (e: MouseEvent) => {
         mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
@@ -254,7 +262,7 @@ const HolographicProjectSphere: React.FC<Props> = ({ projects, onProjectClick })
         sphere.rotation.y += 0.002;
         innerSphere.rotation.y -= 0.003;
 
-        // Rotation Control - NOW USING CORRECT REFS
+        // Rotation Control
         const isInteracting = isSidebarHoveringRef.current || is3DHoveringRef.current || isPopupHoveringRef.current;
 
         if (isInteracting) {
@@ -279,7 +287,7 @@ const HolographicProjectSphere: React.FC<Props> = ({ projects, onProjectClick })
     return () => {
         window.removeEventListener('resize', handleResize);
         window.removeEventListener('mousemove', onMouseMove);
-        canvasElement.removeEventListener('click', onClick); 
+        canvasElement.removeEventListener('click', onClick);
         if (mountRef.current) mountRef.current.innerHTML = '';
     };
   }, [projects, onProjectClick]);
