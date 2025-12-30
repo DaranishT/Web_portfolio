@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: black;
+  /* Removed 'overflow: hidden' to allow Light Mode scrolling */
+  /* Default font is mono, but LightMode overrides this */
+  font-family: 'Courier New', Courier, monospace;
+}
+
+/* Custom Cursor classes if needed */
+.cursor-wait {
+  cursor: wait;
+}
+
+/* Custom Scrollbar for Terminals */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.3);
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(0, 255, 65, 0.3); 
+  border-radius: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 255, 65, 0.6); 
+}
